@@ -1132,7 +1132,7 @@ function dateCell(c){
   return {t:'n',v:t/864e5+25569,z:'m/d/yy'};
 }
 // Fee rules: which fee columns each structure uses. Every other fee column is left blank.
-const FEES={FIXED:['fixedFee'],HYBRID:['fixedFee','variableFee','hurdleFee'],PURE_PROFIT_SHARING:['performanceFee','hurdleFee']};
+const FEES={FIXED:['fixedFee'],HYBRID:['variableFee','performanceFee','hurdleFee'],PURE_PROFIT_SHARING:['performanceFee','hurdleFee']};
 const FEE_COLS=['fixedFee','variableFee','performanceFee','hurdleFee'];
 // Reads bill groups such as "MF1.5 MC0.75 PF15 PC7.5 H10" and "HYBRID_MG-1_HR-12_FS-15_INT_MG-50_FS-50".
 function billGroup(o,b,notes){
@@ -1140,7 +1140,7 @@ function billGroup(o,b,notes){
   if(!s)return;
   const mg=n(/(?:^|[\s_])(?:MF|MG-)(\d+(?:\.\d+)?)/),ps=n(/(?:^|[\s_])(?:PF|FS-)(\d+(?:\.\d+)?)/),h=n(/(?:^|[\s_])(?:HR-|H)(\d+(?:\.\d+)?)/);
   const num=v=>({t:'n',v});
-  if(mg&&ps)Object.assign(o,{feeStructureType:str('HYBRID'),fixedFee:num(mg),variableFee:num(ps),hurdleFee:num(h)});
+  if(mg&&ps)Object.assign(o,{feeStructureType:str('HYBRID'),variableFee:num(mg),performanceFee:num(ps),hurdleFee:num(h)});
   else if(ps)Object.assign(o,{feeStructureType:str('PURE_PROFIT_SHARING'),performanceFee:num(ps),hurdleFee:num(h)});
   else if(mg)Object.assign(o,{feeStructureType:str('FIXED'),fixedFee:num(mg)});
   else notes.push('No fee found in bill group: '+txt(b));
@@ -1151,14 +1151,15 @@ function applyFees(c,notes){
   const val=k=>c[k]?+txt(c[k].v)||0:0;
   let type=norm((c.feeStructureType||{}).v).replace(/[\s-]+/g,'_');
   if(type&&!FEES[type]){if(type!=='CLASS')notes.push('Fee structure not recognised: '+type);return}
-  // Older templates kept a hybrid's management fee in variableFee and its profit share in performanceFee.
-  if((!type||type==='HYBRID')&&!val('fixedFee')&&val('variableFee')&&val('performanceFee')){
-    type='HYBRID';c.fixedFee=c.variableFee;c.variableFee=c.performanceFee;delete c.performanceFee;
-    notes.push('Hybrid fee moved from the older column layout: confirm the fee');
+  // Hybrid: management fee in variableFee, profit share in performanceFee, fixedFee blank.
+  // Exports made earlier on 24 Dec 2026 had them in fixedFee and variableFee, so move those across.
+  if((!type||type==='HYBRID')&&val('fixedFee')&&val('variableFee')&&!val('performanceFee')){
+    type='HYBRID';c.performanceFee=c.variableFee;c.variableFee=c.fixedFee;delete c.fixedFee;
+    notes.push('Hybrid fee moved from fixedFee and variableFee to variableFee and performanceFee: confirm the fee');
   }
   if(!type){
     const f=val('fixedFee'),v=val('variableFee'),p=val('performanceFee');
-    type=f&&v&&!p?'HYBRID':f&&!v&&!p?'FIXED':p&&!f&&!v?'PURE_PROFIT_SHARING':'';
+    type=v&&p&&!f?'HYBRID':f&&!v&&!p?'FIXED':p&&!f&&!v?'PURE_PROFIT_SHARING':'';
     if(!type){if(f||v||p)notes.push('Fee structure is unclear: set feeStructureType');return}
   }
   c.feeStructureType={t:'s',v:type};
