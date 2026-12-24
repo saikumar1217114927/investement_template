@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font)}
 header{background:var(--navy);color:var(--on-navy);padding:18px 16px}
-header div,main{max-width:1200px;margin:0 auto}
+header div,main{max-width:1480px;margin:0 auto}
 h1{font-size:22px;font-weight:600;margin:0}
 header div{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 nav{display:flex;border:1px solid #4B5568;border-radius:8px;padding:3px}
@@ -29,6 +29,18 @@ p.say.err{color:var(--bad)}p.say.ok{color:var(--ok)}
 .list span{min-width:0;overflow-wrap:anywhere}
 .list b{font-weight:600;margin-right:8px}
 .list button{padding:4px 12px;min-height:36px;font-size:14px}
+#bulkView{grid-template-columns:minmax(0,1fr)}
+#bulkDrop{margin-top:16px}
+#bulkFind{max-width:420px}
+#bulkPages{align-items:center}
+#bulkNotes{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.grid{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px;margin-top:12px}
+.grid table{width:max-content;min-width:100%;font-size:14px;border-collapse:separate;border-spacing:0}
+.grid th,.grid td{padding:8px 12px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;background:var(--surface)}
+.grid th{position:sticky;top:0;z-index:1;background:var(--surface-2)}
+.grid .key{position:sticky;left:0;font-weight:600;border-right:1px solid var(--line)}
+.grid th.key{z-index:2}
+.grid button{padding:2px 10px;min-height:32px;font-size:14px}
 main{padding:24px 16px 48px;display:grid;gap:20px}
 section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
 h2{font-size:18px;font-weight:600;margin:0 0 4px}
@@ -41,6 +53,11 @@ p{margin:0 0 14px;color:var(--muted);max-width:70ch}
 ul{list-style:none;margin:12px 0 0;padding:0}
 #files li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 #files li{flex-wrap:wrap}
+#files label{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;cursor:pointer;overflow-wrap:anywhere}
+#files label span{min-width:0}
+#files input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--gold)}
+#files li.off label span{color:var(--muted)}
+#fileBar{align-items:center;justify-content:space-between}
 #files li>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .last{flex-basis:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .last>div{display:flex;align-items:center;gap:8px;padding:4px 0}
@@ -63,13 +80,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 table{border-collapse:collapse;width:100%;min-width:680px;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--muted)}
-table{min-width:1040px}
-td input[type=text]{min-width:150px;padding:7px 9px;min-height:40px;font-size:15px}
+#exportView table{min-width:1290px}
+td select{min-width:92px;padding:7px 9px;min-height:40px;font-size:15px}
+td input[type=text]{min-width:120px;padding:7px 9px;min-height:40px;font-size:15px}
 td .err,td .note{font-size:14px}
 td .note{color:var(--muted)}
 #all{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:12px;margin-bottom:12px}
 #all>b{display:block;font-weight:500;margin-bottom:8px}
-#all>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#all>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
 #all label{font-size:14px;color:var(--muted)}
 #pop{position:fixed;z-index:9;max-height:264px;overflow-y:auto;background:var(--surface);border:1px solid var(--field);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px}
 #pop div{padding:8px 10px;border-radius:5px;cursor:pointer;font-size:15px}
@@ -83,12 +101,13 @@ td .note{color:var(--muted)}
 </head>
 <body>
 <header><div><h1>Investment template export</h1>
-<nav aria-label="Page"><button type="button" id="goExport" aria-pressed="true">Export</button><button type="button" id="goCodes" aria-pressed="false">Manage codes</button></nav></div></header>
+<nav aria-label="Page"><button type="button" id="goExport" aria-pressed="true">Export</button><button type="button" id="goCodes" aria-pressed="false">Manage codes</button><button type="button" id="goBulk" aria-pressed="false">Bulk file</button></nav></div></header>
 <main id="exportView">
 <section>
   <h2>1. Upload files</h2>
-  <p>Add a filled investment template, an AMC client master, or both. Files are read on this computer and are not sent anywhere.</p>
-  <label class="drop" id="drop"><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.csv"><b>Choose Excel files</b> or drop them here</label>
+  <p>Add one or more AMC client masters, filled investment templates, or both. Files are read on this computer and are not sent anywhere.</p>
+  <label class="drop" id="drop"><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.csv"><b id="pick">Choose Excel files</b> or drop them here<small>To choose several, hold Ctrl and click each file. You can also add more later.</small></label>
+  <div class="bar" id="fileBar" hidden><span id="fileSum" role="status"></span><button type="button" id="fileAll"></button></div>
   <ul id="files" aria-live="polite"></ul>
 </section>
 <section>
@@ -108,7 +127,7 @@ td .note{color:var(--muted)}
   <h2>3. Export</h2>
   <p id="summary" role="status"></p>
   <div id="all" hidden><b>Fill for all clients</b><div></div></div>
-  <div class="scroll" id="wrap" hidden><table><thead><tr><th>Client</th><th>Fee</th><th>RM code</th><th>CRE code</th><th>Distributor code</th><th>Check before uploading</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="scroll" id="wrap" hidden><table><thead><tr><th>Client</th><th>Fee</th><th>Send valuation</th><th>Send onboarding</th><th>Scheme code</th><th>RM code</th><th>CRE code</th><th>Distributor code</th><th>Check before uploading</th></tr></thead><tbody id="rows"></tbody></table></div>
   <button type="button" class="main" id="export" disabled>Export Excel</button>
   <p id="done" role="status" style="margin:12px 0 0"></p>
 </section>
@@ -139,6 +158,20 @@ td .note{color:var(--muted)}
   <label class="l" for="distFind">Search the list</label><input type="text" id="distFind" placeholder="Name or code">
   <small class="count"></small>
   <ul class="list"></ul>
+</section>
+</main>
+<main id="bulkView" hidden>
+<section>
+  <h2>Bulk file</h2>
+  <p>Every export is added here automatically. A client code that is already here is updated with the latest data, and a new one is added.</p>
+  <p id="bulkSum" role="status"></p>
+  <div class="bar"><button type="button" class="main" id="bulkGet" disabled>Download bulk file</button><button type="button" id="bulkUndo" disabled>Undo last change</button></div>
+  <label class="drop" id="bulkDrop"><input type="file" id="bulkFile" multiple accept=".xlsx,.xls,.xlsm,.csv"><b>Add batch files</b> you exported or filled earlier. All investors in them are added.</label>
+  <p id="bulkSay" class="say" role="status"></p>
+  <ul id="bulkNotes"></ul>
+  <label class="l" for="bulkFind">Search investors</label><input type="text" id="bulkFind" placeholder="Client code, name or PAN">
+  <div class="bar" id="bulkPages"><button type="button" id="bulkPrev">Previous</button><span id="bulkPage"></span><button type="button" id="bulkNext">Next</button></div>
+  <div class="grid" id="bulkWrap" tabindex="0" role="region" aria-label="Bulk file rows"><table><thead><tr id="bulkHead"></tr></thead><tbody id="bulkRows"></tbody></table></div>
 </section>
 </main>
 <div id="pop" role="listbox" hidden></div>
@@ -1101,14 +1134,15 @@ function readSheet(ws){
 }
 async function addFiles(list){
   for(const f of list){
-    const item={name:f.name,sheets:[]};
+    const item={name:f.name,size:f.size,modified:f.lastModified,on:true,sheets:[]};
     try{
       const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellNF:true,cellText:false});
       item.sheets=wb.SheetNames.map(n=>readSheet(wb.Sheets[n])).filter(Boolean);
       if(!item.sheets.length)item.error='Not recognised. The headers match neither the investment template nor an AMC client master.';
     }catch(e){item.error='This file could not be opened. Save it again in Excel as .xlsx and retry.'}
     item.sheets.forEach(s=>s.out=s.rows.map(r=>s.kind==='master'?fromMaster(r):{cells:r,notes:[]}).map(finish));
-    files=files.filter(x=>x.name!==f.name).concat(item);
+    // The same file chosen again replaces itself. A different file with the same name is kept too.
+    files=files.filter(x=>!(x.name===f.name&&x.size===f.size&&x.modified===f.lastModified)).concat(item);
   }
   render();
 }
@@ -1234,21 +1268,34 @@ function fromMaster(r){
 }
 
 /* ---------- matching ---------- */
-const sheets=kind=>files.flatMap(f=>f.sheets.filter(s=>s.kind===kind).map(s=>({...s,file:f.name})));
+const sheets=kind=>files.filter(f=>f.on).flatMap(f=>f.sheets.filter(s=>s.kind===kind).map(s=>({...s,file:f.name,src:f})));
 const headers=()=>{const t=sheets('template');return t.length?t[t.length-1].headers:DEFAULT_HEADERS};
 const entered=()=>[...document.querySelectorAll('#codes input')].map(i=>txt(i.value));
+// The same client in several files is exported once, from the file modified last.
+// The same code with a different PAN is a different investor, so both are kept.
+function newest(hit){
+  const v=(h,k)=>norm((h.cells[k]||{}).v);
+  const same=(a,b)=>a.src!==b.src&&(v(a,'amcClientCode')||v(a,'accountCode'))===(v(b,'amcClientCode')||v(b,'accountCode'))&&v(a,'schemeCode')===v(b,'schemeCode')&&(!v(a,'holder1_pan')||!v(b,'holder1_pan')||v(a,'holder1_pan')===v(b,'holder1_pan'));
+  const later=(a,b)=>a.src.modified-b.src.modified||files.indexOf(a.src)-files.indexOf(b.src);
+  return hit.filter(a=>!hit.some(b=>same(a,b)&&later(b,a)>0)).map(a=>{
+    const others=[...new Set(hit.filter(b=>same(a,b)).map(b=>b.file))],clash=hit.some(b=>b!==a&&b.src!==a.src&&!same(a,b)&&v(a,'amcClientCode')===v(b,'amcClientCode')&&v(a,'holder1_pan')!==v(b,'holder1_pan'));
+    const more=[];if(others.length)more.push('Also in '+others.join(', ')+'. Using the newer file.');if(clash)more.push('Another investor in a different file has the same client code');
+    return more.length?{...a,notes:[...a.notes,...more]}:a;
+  });
+}
 function find(c){
   const by=$('by').value.split(',');
   // A filled template row wins over the client master for the same code.
   for(const kind of ['template','master']){
-    const hit=sheets(kind).flatMap(s=>s.out.filter(o=>by.some(k=>o.cells[k]&&norm(o.cells[k].v)===norm(c))).map(o=>({...o,file:s.file,kind})));
-    if(hit.length)return hit;
+    const hit=sheets(kind).flatMap(s=>s.out.filter(o=>by.some(k=>o.cells[k]&&norm(o.cells[k].v)===norm(c))).map(o=>({...o,file:s.file,src:s.src,kind})));
+    if(hit.length)return newest(hit);
   }
   return [];
 }
-const WANT=['investorResidentialStatus','schemeCode','inceptionDate','feeStructureType','distributorCode','rmUserCode','creUserCode','holdingMode','holder1_pan','holder1_name','holder1_email','holder1_mobile','nominee1_name','bankName','accountNumber','ifsc','dpId','clientId'];
+const WANT=['investorResidentialStatus','sendValuation','sendInvestorOnboarding','schemeCode','inceptionDate','feeStructureType','distributorCode','rmUserCode','creUserCode','holdingMode','holder1_pan','holder1_name','holder1_email','holder1_mobile','nominee1_name','bankName','accountNumber','ifsc','dpId','clientId'];
 /* ---------- RM, CRE and distributor codes ---------- */
-const FIELDS=[['rmUserCode','RM code'],['creUserCode','CRE code'],['distributorCode','Distributor code']];
+const BOOLS=['sendValuation','sendInvestorOnboarding'];
+const FIELDS=[['sendValuation','Send valuation'],['sendInvestorOnboarding','Send onboarding'],['schemeCode','Scheme code'],['rmUserCode','RM code'],['creUserCode','CRE code'],['distributorCode','Distributor code']];
 const forAll={},perRow=new WeakMap();
 // Codes added on the Manage codes page are kept in this browser.
 const STORE='myalt-export-codes';
@@ -1270,10 +1317,10 @@ const label=p=>p[0]+' – '+p[1];
 const show=(k,v)=>{const p=listOf(k).find(p=>norm(p[0])===norm(v));return p?label(p):txt(v)};
 // What the user typed for this client, else the value for all clients, else what the file has.
 const valueOf=(h,k)=>{const o=perRow.get(h.cells)||{};return k in o?o[k]:forAll[k]||txt((h.cells[k]||{}).v)};
-const isCode=(k,v,h)=>!v||inList(k,v)||CODE_SHAPE[k].test(v)||!!h&&norm((h.cells[k]||{}).v)===norm(v);
+const isCode=(k,v,h)=>!v||k==='schemeCode'||BOOLS.includes(k)||inList(k,v)||CODE_SHAPE[k].test(v)||!!h&&norm((h.cells[k]||{}).v)===norm(v);
 function finalCells(h){
   const c={...h.cells};
-  FIELDS.forEach(([k])=>{const v=valueOf(h,k);if(v&&isCode(k,v,h))c[k]=norm((c[k]||{}).v)===norm(v)?c[k]:str(v);else delete c[k]});
+  FIELDS.forEach(([k])=>{const v=valueOf(h,k);if(v&&isCode(k,v,h))c[k]=norm((c[k]||{}).v)===norm(v)?c[k]:BOOLS.includes(k)?{t:'s',v,z:'@'}:str(v);else delete c[k]});
   return c;
 }
 const pop=$('pop');let popFor=null,opts=[],cur=-1;
@@ -1292,6 +1339,15 @@ function openPop(i,k,q,pick){
 function mark(i){[...pop.querySelectorAll('[role=option]')].forEach((d,n)=>{d.setAttribute('aria-selected',n===cur);if(n===cur)d.scrollIntoView({block:'nearest'})});cur>=0?i.setAttribute('aria-activedescendant','opt'+cur):i.removeAttribute('aria-activedescendant')}
 addEventListener('scroll',e=>{if(e.target!==pop)closePop()},true);addEventListener('resize',closePop);
 function codeInput(k,name,value,h,onset){
+  if(BOOLS.includes(k)){
+    const box=el('div'),q=el('select');q.setAttribute('aria-label',name);
+    ['','true','false'].forEach(v=>{const o=el('option',v||'Blank');o.value=v;q.append(o)});
+    q.value=value.toLowerCase();q.onchange=()=>onset(q.value);box.append(q);return box;
+  }
+  if(k==='schemeCode'){
+    const box=el('div'),t=el('input');t.type='text';t.autocomplete='off';t.spellcheck=false;t.placeholder='Enter code';t.setAttribute('aria-label',name);
+    t.value=value;t.oninput=()=>onset(txt(t.value));box.append(t);return box;
+  }
   const box=el('div'),i=el('input'),msg=el('div');
   i.type='text';i.autocomplete='off';i.spellcheck=false;i.setAttribute('aria-label',name);i.placeholder='Search name or code';
   i.value=show(k,value);
@@ -1322,12 +1378,20 @@ let result=[];
 function render(){
   const fl=$('files');fl.replaceChildren();
   files.forEach(f=>{
-    const li=el('li'),s=el('span',f.name);
+    const li=el('li'),s=el('span',f.name),pickBox=el('label'),tick=el('input');
+    tick.type='checkbox';tick.checked=f.on&&!f.error;tick.disabled=!!f.error;tick.setAttribute('aria-label','Use '+f.name);
+    tick.onchange=()=>{f.on=tick.checked;const i=files.indexOf(f);render();$('files').children[i].querySelector('input').focus()};
+    pickBox.append(tick,s);if(!f.on)li.className='off';
     if(f.error)s.append(el('small',f.error,'err'));
     f.sheets.forEach(x=>s.append(el('small',(x.kind==='template'?'Investment template':'AMC client master')+', '+(x.rows.length?x.rows.length+(x.rows.length===1?' client':' clients'):'headers only, no clients'))));
+    if(!f.error)s.append(el('small','Modified '+new Date(f.modified).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+(f.on?'':'. Not in use')));
     const b=el('button','Remove');b.type='button';b.setAttribute('aria-label','Remove '+f.name);b.onclick=()=>{files=files.filter(y=>y!==f);render()};
-    li.append(s,b);f.sheets.forEach(x=>{const l=lastCodes(x);if(l)li.append(l)});fl.append(li);
+    li.append(pickBox,b);if(f.on)f.sheets.forEach(x=>{const l=lastCodes(x);if(l)li.append(l)});fl.append(li);
   });
+  const good=files.filter(f=>!f.error),use=good.filter(f=>f.on),n=use.reduce((a,f)=>a+f.sheets.reduce((m,x)=>m+x.rows.length,0),0);
+  $('pick').textContent=files.length?'Add more files':'Choose Excel files';
+  $('fileBar').hidden=good.length<2;$('fileSum').textContent=`${use.length} of ${good.length} files in use, ${n} ${n===1?'client':'clients'}`;
+  $('fileAll').textContent=use.length===good.length?'Untick all':'Tick all';
   update();
 }
 // The last 5 different client codes, in the order of the file's rows, bottom row first.
@@ -1365,7 +1429,7 @@ async function copy(t,b){
 }
 function update(){
   $('done').textContent='';
-  const total=files.reduce((n,f)=>n+f.sheets.reduce((m,s)=>m+s.rows.length,0),0);
+  const total=files.filter(f=>f.on).reduce((n,f)=>n+f.sheets.reduce((m,s)=>m+s.rows.length,0),0);
   const seen=new Set(),used=new Set(),missing=[];result=[];
   document.querySelectorAll('.code').forEach(d=>{
     const c=txt(d.querySelector('input').value),m=d.querySelector('small');m.className='';m.textContent='';
@@ -1383,7 +1447,7 @@ function update(){
   $('all').hidden=result.length<2;
   $('wrap').hidden=!result.length;$('export').disabled=!result.length;
   $('export').textContent=result.length?'Export '+result.length+(result.length===1?' row':' rows')+' to Excel':'Export Excel';
-  $('summary').textContent=!files.length?'Upload a file to start.':!total?(files.some(f=>f.sheets.length)?'The uploaded template has headers but no clients. Add the client master or a filled template.':'No usable file yet.'):!seen.size?'Enter at least one code.':
+  $('summary').textContent=!files.length?'Upload a file to start.':files.some(f=>!f.error)&&!files.some(f=>f.on&&!f.error)?'Tick at least one file to use.':!total?(files.some(f=>f.on&&f.sheets.length)?'The uploaded template has headers but no clients. Add the client master or a filled template.':'No usable file yet.'):!seen.size?'Enter at least one code.':
     result.length+(result.length===1?' row':' rows')+' ready, with '+headers().length+' template columns.'+(missing.length?' Not found, so not exported: '+missing.join(', ')+'.':'');
 }
 
@@ -1431,6 +1495,7 @@ function addCode(v='',focus=true,after=null){
 $('add').onclick=()=>addCode();
 $('clear').onclick=()=>{$('codes').replaceChildren();addCode();update()};
 $('by').onchange=update;
+$('fileAll').onclick=()=>{const good=files.filter(f=>!f.error),on=good.some(f=>!f.on);good.forEach(f=>f.on=on);render()};
 $('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 const dz=$('drop');
 ['dragover','drop'].forEach(n=>document.addEventListener(n,e=>e.preventDefault()));
@@ -1439,19 +1504,120 @@ dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
 dz.addEventListener('drop',e=>{dz.classList.remove('over');addFiles([...e.dataTransfer.files])});
 
 /* ---------- export ---------- */
+function fileName(kind){const n=new Date(),p=x=>String(x).padStart(2,'0');return `investment_template_${kind}_${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}.xlsx`}
+function writeBook(h,rows,name){
+  const keys=keysOf(h),ws={},enc=(r,c)=>XLSX.utils.encode_cell({r,c});
+  h.forEach((x,c)=>{if(x!=='')ws[enc(0,c)]={t:'s',v:x}});
+  rows.forEach((cells,i)=>keys.forEach((k,c)=>{if(k&&cells[k])ws[enc(i+1,c)]={...cells[k]}}));
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:h.length-1}});
+  ws['!cols']=h.map(()=>({wch:20}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Investment Template');
+  XLSX.writeFile(wb,name);
+}
+
+/* ---------- bulk file ---------- */
+// Kept in this browser (IndexedDB). One document: rows, the rows before the last change (for undo), and the last batch.
+let bulk={rows:[]},bulkAt=0;
+const PAGE=50;
+function bulkTx(change){
+  return new Promise((ok,no)=>{
+    const q=indexedDB.open('myalt-bulk',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('s');
+    q.onerror=()=>no(q.error);
+    q.onsuccess=()=>{
+      const db=q.result,t=db.transaction('s',change?'readwrite':'readonly'),st=t.objectStore('s'),g=st.get('doc');
+      let doc;
+      g.onsuccess=()=>{doc=g.result||{rows:[]};if(change){doc=change(doc);st.put(doc,'doc')}};
+      t.oncomplete=()=>{db.close();bulk=doc;drawBulk();ok(doc)};
+      t.onerror=t.onabort=()=>{db.close();no(t.error)};
+    };
+  });
+}
+const val=(c,k)=>norm((c[k]||{}).v);
+const keyOf=c=>val(c,'amcClientCode')||val(c,'accountCode');
+// Columns that belong together: when the first one changes, the old values of the whole set are dropped.
+const SETS=[
+  [['feeStructureType'],['fixedFee','myAltShare','variableFee','myAltShareVariable','performanceFee','myAltSharePerformance','feeClass','hurdleFee']],
+  [['accountNumber'],['bankName','ifsc','accountType']],
+  [['clientId'],['dpType','dpName','dpId']],
+  ...['holder2_','holder3_','nominee1_','nominee2_','nominee3_'].map(p=>[[p+'name'],DEFAULT_HEADERS.filter(h=>h.startsWith(p)&&h!==p+'name')])
+];
+function mergeRow(old,now){
+  const c={...old};
+  SETS.forEach(([[id],rest])=>{if(now[id]&&(id==='feeStructureType'||val(now,id)!==val(old,id)))rest.forEach(k=>delete c[k])});
+  return Object.assign(c,now);
+}
+async function addBatch(list,source){
+  const st={added:0,updated:0,skipped:0,clash:[]},known=new Set(DEFAULT_HEADERS);
+  await bulkTx(doc=>{
+    const rows=doc.rows.slice(),at=new Map(),fresh=new Set(),upd=new Set();
+    rows.forEach((c,i)=>{const k=keyOf(c);at.set(k,[...(at.get(k)||[]),i])});
+    list.forEach(raw=>{
+      const c=Object.fromEntries(Object.entries(raw).filter(([k])=>known.has(k))),k=keyOf(c);
+      if(!k){st.skipped++;return}
+      const same=at.get(k)||[],pan=val(c,'holder1_pan');
+      // Two AMCs can use the same client code, so a different PAN means a different investor.
+      const i=same.find(j=>!pan||!val(rows[j],'holder1_pan')||val(rows[j],'holder1_pan')===pan);
+      if(i!==undefined){rows[i]=mergeRow(rows[i],c);if(!fresh.has(i))upd.add(i)}
+      else{if(same.length)st.clash.push(txt((c.amcClientCode||c.accountCode).v));rows.push(c);fresh.add(rows.length-1);at.set(k,[...same,rows.length-1])}
+    });
+    st.added=fresh.size;st.updated=upd.size;st.total=rows.length;
+    return {rows,prev:doc.rows,last:{when:Date.now(),source,added:st.added,updated:st.updated}};
+  });
+  return st;
+}
+const batchText=st=>`${st.added} added, ${st.updated} updated, ${st.total} in total.`+(st.skipped?` ${st.skipped} skipped: no client code.`:'')+(st.clash.length?` Kept as separate investors because the PAN is different: ${st.clash.join(', ')}.`:'');
+function drawBulk(){
+  const all=bulk.rows,q=norm($('bulkFind').value);
+  const hit=q?all.filter(c=>['amcClientCode','accountCode','holder1_name','holder1_pan'].some(k=>val(c,k).includes(q))):all;
+  const pages=Math.max(1,Math.ceil(hit.length/PAGE));bulkAt=Math.min(bulkAt,pages-1);
+  const l=bulk.last;
+  $('bulkSum').textContent=all.length?`${all.length} ${all.length===1?'investor':'investors'} in the bulk file.`+(l?` Last batch ${new Date(l.when).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}: ${l.added} added, ${l.updated} updated.`:''):'The bulk file is empty. Export a client or add a batch file to start it.';
+  $('bulkGet').disabled=!all.length;$('bulkUndo').disabled=!bulk.prev;
+  $('bulkWrap').hidden=!hit.length;$('bulkPages').hidden=!all.length;
+  $('bulkPage').textContent=hit.length?`${bulkAt*PAGE+1} to ${Math.min(hit.length,(bulkAt+1)*PAGE)} of ${hit.length}`:'No investor matches this search.';
+  $('bulkPrev').disabled=!bulkAt;$('bulkNext').disabled=bulkAt>=pages-1;
+  $('bulkRows').replaceChildren(...hit.slice(bulkAt*PAGE,(bulkAt+1)*PAGE).map(c=>{
+    const tr=el('tr');
+    DEFAULT_HEADERS.forEach(h=>{const v=txt((c[h]||{}).v),td=el('td',v,h==='amcClientCode'?'key':'');if(v.length>30)td.title=v;tr.append(td)});
+    const td=el('td'),b=el('button','Remove');b.type='button';b.setAttribute('aria-label','Remove '+keyOf(c)+' from the bulk file');
+    b.onclick=()=>change(d=>{const n=d.rows.findIndex(x=>keyOf(x)===keyOf(c)&&val(x,'holder1_pan')===val(c,'holder1_pan'));return {rows:d.rows.filter((_,i)=>i!==n),prev:d.rows}},keyOf(c)+' removed.');
+    td.append(b);tr.append(td);return tr;
+  }));
+}
+function tellBulk(t,bad){$('bulkSay').textContent=t;$('bulkSay').className='say '+(bad?'err':'ok')}
+const change=(fn,msg)=>{$('bulkNotes').replaceChildren();return bulkTx(fn).then(()=>tellBulk(msg),()=>tellBulk('This browser could not save the change.',true))};
+async function addBulkFiles(list){
+  const got=[],notes=[],bad=[];
+  for(const f of list){
+    try{
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellNF:true,cellText:false}),sh=wb.SheetNames.map(n=>readSheet(wb.Sheets[n])).filter(Boolean);
+      if(!sh.length)bad.push(f.name);
+      sh.forEach(x=>x.rows.map(r=>finish(x.kind==='master'?fromMaster(r):{cells:r,notes:[]})).forEach(o=>{got.push(o.cells);if(x.kind==='template')o.notes.forEach(n=>notes.push(keyOf(o.cells)+': '+n))}));
+    }catch(e){bad.push(f.name)}
+  }
+  const badText=bad.length?' Not read, because the headers are not an investment template or client master: '+bad.join(', ')+'.':'';
+  $('bulkNotes').replaceChildren(...notes.slice(0,20).map(n=>el('li',n)),...(notes.length>20?[el('li',(notes.length-20)+' more to check.')]:[]));
+  if(!got.length){tellBulk('No investors were added.'+badText,true);return}
+  try{tellBulk(batchText(await addBatch(got,[...list].map(f=>f.name).join(', ')))+badText,bad.length)}catch(e){tellBulk('This browser could not save the batch.',true)}
+}
+DEFAULT_HEADERS.forEach(h=>$('bulkHead').append(el('th',h,h==='amcClientCode'?'key':'')));$('bulkHead').append(el('th',''));
+$('bulkFile').onchange=e=>{addBulkFiles([...e.target.files]);e.target.value=''};
+$('bulkDrop').addEventListener('drop',e=>addBulkFiles([...e.dataTransfer.files]));
+$('bulkFind').oninput=()=>{bulkAt=0;drawBulk()};
+$('bulkPrev').onclick=()=>{bulkAt--;drawBulk()};$('bulkNext').onclick=()=>{bulkAt++;drawBulk()};
+$('bulkUndo').onclick=()=>change(d=>d.prev?{rows:d.prev}:d,'Last change undone.');
+$('bulkGet').onclick=()=>{const n=fileName('bulk');writeBook(DEFAULT_HEADERS,bulk.rows,n);tellBulk('Downloaded '+bulk.rows.length+(bulk.rows.length===1?' investor':' investors')+' to '+n+'.')};
+drawBulk();bulkTx().catch(()=>tellBulk('This browser is blocking saved data, so the bulk file cannot be kept.',true));
+
 $('export').onclick=()=>{
   const bad=document.querySelector('#rows [data-bad]');
   if(bad){$('done').textContent='Not exported. Choose a code from the list, or clear the box.';bad.focus();return}
-  const h=headers(),keys=keysOf(h),ws={},enc=(r,c)=>XLSX.utils.encode_cell({r,c});
-  h.forEach((x,c)=>{if(x!=='')ws[enc(0,c)]={t:'s',v:x}});
-  result.forEach((o,i)=>{const cells=finalCells(o);keys.forEach((k,c)=>{if(k&&cells[k])ws[enc(i+1,c)]={...cells[k]}})});
-  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:result.length,c:h.length-1}});
-  ws['!cols']=h.map(()=>({wch:20}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Investment Template');
-  const n=new Date(),p=x=>String(x).padStart(2,'0');
-  const name=`investment_template_export_${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}.xlsx`;
-  XLSX.writeFile(wb,name);
-  $('done').textContent='Exported '+result.length+(result.length===1?' row':' rows')+' to '+name+'.';
+  const cells=result.map(finalCells),name=fileName('export');
+  writeBook(headers(),cells,name);
+  const msg='Exported '+cells.length+(cells.length===1?' row':' rows')+' to '+name+'.';
+  $('done').textContent=msg;
+  addBatch(cells,name).then(st=>{$('done').textContent=msg+' Bulk file: '+batchText(st)},()=>{$('done').textContent=msg+' It could not be added to the bulk file: this browser blocked saving.'});
 };
 /* ---------- manage codes page ---------- */
 function setupPanel(kind){
@@ -1493,8 +1659,8 @@ function setupPanel(kind){
   draw();
 }
 setupPanel('people');setupPanel('dist');
-function go(codes){$('exportView').hidden=codes;$('codesView').hidden=!codes;$('goExport').setAttribute('aria-pressed',!codes);$('goCodes').setAttribute('aria-pressed',codes);scrollTo(0,0)}
-$('goExport').onclick=()=>go(false);$('goCodes').onclick=()=>go(true);
+const VIEWS={goExport:'exportView',goCodes:'codesView',goBulk:'bulkView'};
+Object.keys(VIEWS).forEach(id=>$(id).onclick=()=>{for(const k in VIEWS){$(VIEWS[k]).hidden=k!==id;$(k).setAttribute('aria-pressed',k===id)}if(id==='goBulk')bulkTx().catch(()=>{});scrollTo(0,0)});
 
 addCode('',false);render();
 </script>
